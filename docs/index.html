@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FairGPU · Shared compute lab</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="agent.js"></script>
+  <script defer src="scheduler.js"></script>
+  <script defer src="evaluation.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html"><img src="mark.svg" alt="" width="32" height="32">FairGPU</a>
+      <nav aria-label="Workspace">
+        <button data-view="schedule">Schedule</button>
+        <button data-view="offers">Negotiation</button>
+        <button data-view="results">Benchmark</button>
+      </nav>
+      <a class="demo" href="demo.html"><svg viewBox="0 0 20 20" width="17" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 6l6 4-6 4z" fill="currentColor"/></svg>Watch demo</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Who gets the last GPU?</h1><p>Three labs need two hours each. One hour is enough for a limited demo.</p></div>
+      <button id="reset"><svg viewBox="0 0 20 20" width="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg>Reset</button>
+    </div>
+    <div class="steps" aria-label="Choose a stage">
+      <button data-stage="0"><b>1</b>Original plan</button>
+      <button data-stage="1"><b>2</b>Slot 4 offline</button>
+      <button data-stage="2"><b>3</b>Offer withdrawn</button>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <section class="calendar" aria-label="GPU calendar">
+      <div class="ripple" aria-hidden="true"></div>
+      <div class="event"><div><h2 id="caption">Shared calendar</h2><p id="status" aria-live="polite">Waiting for the three labs.</p></div>
+      <button id="next">Take slot 4 offline</button></div>
+      <div id="slots"></div>
+      <div class="metrics" id="metrics"></div>
+    </section>
+    <section id="schedule" class="content">
+      <div class="panel">
+        <div class="paneltop"><h2>Lab results</h2><button id="adjust">Edit history</button></div>
+        <div id="labs"></div>
+        <p class="note">Each past limited demo counts as one shortfall.</p>
+      </div>
+      <div class="panel reason">
+        <div class="paneltop"><h2>Why this plan?</h2></div>
+        <div id="reason"></div>
+        <button class="textbutton" data-go="offers">Inspect the negotiation <span>→</span></button>
+      </div>
+    </section>
+    <section id="offers" class="panel content" hidden>
+      <div class="paneltop"><h2>Offer log</h2><button class="textbutton" data-go="results">Check the result <span>→</span></button></div>
+      <p id="summary"></p><div id="trace"></div>
+      <p class="note">An empty search means the agent has checked every remaining option in that pool. A timeout would stop the round. The log shows scheduling replies, never the agents’ notes.</p>
+    </section>
+    <section id="results" class="content" hidden>
+      <div class="panel"><h2>Full-information check</h2><div id="oracle"></div></div>
+      <div class="panel"><h2>What did the offers reveal?</h2><div id="privacy"></div></div>
+    </section>
+    <footer><span>FairGPU &nbsp;/&nbsp; meditants</span><button id="rules">How it works</button></footer>
+  </main>
+  <dialog id="history">
+    <form id="edit">
+      <h2>Past shortfalls</h2>
+      <p>Change the number of limited demos each lab has had. History only breaks ties after coverage and full runs.</p>
+      <div id="fields"></div>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Recalculate</button></div>
+    </form>
+  </dialog>
+  <dialog id="about">
+    <h2>How the labs agree</h2>
+    <p>One slot lasts an hour. Atlas has already used slot 1, so no new plan can move it. Maintenance takes slot 4 offline. Before slot 2 starts, Boreal withdraws its promise to use 3 and 5 together.</p>
+    <p>Each agent checks possible hours against its own rules. The scheduler tries to cover the most labs, then give as many full runs as possible. If two plans tie, it favors the full runs with the larger combined shortfall history.</p>
+    <p>The scheduler tries higher scores first. When a lab runs out of offers, it asks the previous lab for an alternative. All three must confirm the final plan.</p>
+    <p>This is a local simulation. The browser uses separate workers for the agents. Anyone with the source can inspect the synthetic rules. The benchmark also uses those rules to verify the result independently.</p>
+    <div class="actions"><button class="primary" data-close>Close</button></div>
+  </dialog>
+</body>
+</html>
