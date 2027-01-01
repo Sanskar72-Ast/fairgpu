@@ -11,7 +11,7 @@
   <script defer src="evaluation.js"></script>
   <script defer src="app.js"></script>
 </head>
-<body>
+<body id="simulation">
   <header>
     <div class="wrap top">
       <a class="brand" href="index.html"><img src="mark.svg" alt="" width="32" height="32">FairGPU</a>
@@ -21,7 +21,7 @@
         <button data-view="results">Benchmark</button>
       </nav>
       <div class="resources">
-        <a class="paperlink" href="paper.html"><svg width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.5h7l5 5v12H3zM10 2v5h5M6 10h6M6 14h5"/></svg>Paper</a>
+        <a class="paperlink" href="#research"><svg width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.5h7l5 5v12H3zM10 2v5h5M6 10h6M6 14h5"/></svg>Research</a>
         <a class="demo" href="demo.html"><svg viewBox="0 0 20 20" width="17" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 6l6 4-6 4z" fill="currentColor"/></svg>Watch demo</a>
       </div>
     </div>
@@ -64,6 +64,62 @@
     <section id="results" class="content" hidden>
       <div class="panel"><h2>Full-information check</h2><div id="oracle"></div></div>
       <div class="panel"><h2>What did the offers reveal?</h2><div id="privacy"></div></div>
+    </section>
+    <section id="research" aria-labelledby="research-title">
+      <div class="paneltop">
+        <h2 id="research-title">Research and guides</h2>
+        <a href="#simulation">Back to the lab ↑</a>
+      </div>
+      <div class="documents">
+        <article class="atlas">
+          <span>Research paper · 4 pages</span>
+          <h3><a href="paper.html">Who gets slot 2?</a></h3>
+          <p>How we tested the schedule, what the labs revealed and why Atlas won every tie after the withdrawal.</p>
+          <div><a href="paper.html">Read online</a><a href="paper.pdf" download="FairGPU-research.pdf" aria-label="Download the research paper">Download PDF ↓</a></div>
+        </article>
+        <article class="boreal">
+          <span>Design notes · 6 pages</span>
+          <h3><a href="architecture.pdf">System architecture</a></h3>
+          <p>What each lab knows, how the scheduler checks a booking and which parts of the design are proposals.</p>
+          <div><a href="architecture.pdf" aria-label="Open the architecture guide">Open PDF</a><a href="architecture.pdf" download="FairGPU-architecture.pdf" aria-label="Download the architecture guide">Download PDF ↓</a></div>
+        </article>
+        <article class="cobalt">
+          <span>Technical guide · 10 pages</span>
+          <h3><a href="algorithm.pdf">Negotiation algorithm</a></h3>
+          <p>Follow the six replies after Boreal backs out, then trace the search through the Python implementation.</p>
+          <div><a href="algorithm.pdf" aria-label="Open the algorithm guide">Open PDF</a><a href="algorithm.pdf" download="FairGPU-algorithm.pdf" aria-label="Download the algorithm guide">Download PDF ↓</a></div>
+        </article>
+      </div>
+      <section class="panel sources" aria-labelledby="sources-title">
+        <h3 id="sources-title">The five papers behind FairGPU</h3>
+        <ol>
+          <li>
+            <div><span>Mahajan et al. · 2020</span><a href="https://www.usenix.org/conference/nsdi20/presentation/mahajan">Themis: Fair and efficient GPU cluster scheduling</a></div>
+            <p>All three labs can ask for the same hour. One scheduler decides who gets it.</p>
+            <a href="https://www.usenix.org/system/files/nsdi20-paper-mahajan.pdf" aria-label="Themis original PDF">PDF ↗</a>
+          </li>
+          <li>
+            <div><span>Song et al. · 2016</span><a href="https://personal.ntu.edu.sg/zhangj/paper/aamas16-song.pdf">Decentralized multi-project scheduling via multi-unit combinatorial auction</a></div>
+            <p>Hours can work as a bundle. After the failure, Boreal needs 2 and 3 together to finish.</p>
+            <a href="https://personal.ntu.edu.sg/zhangj/paper/aamas16-song.pdf" aria-label="Song and colleagues original PDF">PDF ↗</a>
+          </li>
+          <li>
+            <div><span>Singh &amp; Weiskircher · 2011</span><a href="https://doi.org/10.3233/WIA-2011-0208">A multi-agent system for decentralised fractional shared resource constraint scheduling</a></div>
+            <p>Each lab can revise its own plan. Keeping a record of past compromises helps settle the next conflict.</p>
+            <a href="https://journals.sagepub.com/doi/full/10.3233/WIA-2011-0208" aria-label="Singh and Weiskircher at Sage Journals">Article ↗</a>
+          </li>
+          <li>
+            <div><span>Chapman et al. · 2010</span><a href="https://doi.org/10.1093/comjnl/bxq023">Decentralized dynamic task allocation using overlapping potential games</a></div>
+            <p>When a promise changes, the labs can revisit future bookings. Hour 1 stays with Atlas because it already happened.</p>
+            <a href="https://eprints.soton.ac.uk/id/eprint/268518/" aria-label="Chapman and colleagues at the University of Southampton">Article ↗</a>
+          </li>
+          <li>
+            <div><span>Bianchi et al. · 2024</span><a href="https://arxiv.org/abs/2402.05863v1">How well can LLMs negotiate? NegotiationArena platform and analysis</a></div>
+            <p>How a request sounds can sway a negotiation. Our scheduler scores hours and past results, so a better plea earns no extra points.</p>
+            <a href="https://arxiv.org/pdf/2402.05863v1" aria-label="Bianchi and colleagues original PDF">PDF ↗</a>
+          </li>
+        </ol>
+      </section>
     </section>
     <footer><span>FairGPU &nbsp;/&nbsp; meditants</span><div><a href="paper.html">Read the paper</a><a href="https://github.com/Sanskar72-Ast/fairgpu">Source code</a></div></footer>
   </main>

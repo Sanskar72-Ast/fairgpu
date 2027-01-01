@@ -1,6 +1,6 @@
 # FairGPU
 
-[Try the simulation](https://sanskar72-ast.github.io/fairgpu/) · [Watch the demo](https://sanskar72-ast.github.io/fairgpu/demo.html) · [Read the paper](https://sanskar72-ast.github.io/fairgpu/paper.html) · [Download the PDF](https://sanskar72-ast.github.io/fairgpu/paper.pdf)
+[Try the simulation](https://sanskar72-ast.github.io/fairgpu/) · [Watch the demo](https://sanskar72-ast.github.io/fairgpu/demo.html) · [Read the paper](https://sanskar72-ast.github.io/fairgpu/paper.html) · [Research and guides](https://sanskar72-ast.github.io/fairgpu/#research)
 
 A scheduling experiment by meditants for HackOrbit, problem 5.
 
@@ -63,6 +63,10 @@ The JavaScript tests cover 64 histories at each of the three stages, invalid rep
 The history sweep shows why score alone can miss a bias. After Boreal’s withdrawal, Atlas wins 40 of 64 histories. Boreal wins 24. Each has the stronger claim 24 times, but the fixed search order awards all 16 ties to Atlas. You can reproduce a tie by setting their histories equal in the app.
 
 ## Reading
+
+[Research paper](docs/paper.pdf) · [System architecture](docs/architecture.pdf) · [Negotiation algorithm](docs/algorithm.pdf)
+
+The [research section](https://sanskar72-ast.github.io/fairgpu/#research) links to the original papers below and describes how each shaped the simulation.
 
 - Mahajan et al., *Themis: Fair and Efficient GPU Cluster Scheduling*, figure 6. Shared visibility and exclusive allocation.
 - Song et al., *Decentralized Multi-Project Scheduling via Multi-Unit Combinatorial Auction*, algorithm 1. Offers for bundles of hours.
