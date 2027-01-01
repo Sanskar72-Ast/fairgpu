@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who gets slot 2? · FairGPU research paper</title>
+  <meta name="author" content="meditants">
+  <meta name="description" content="A study of how much three labs reveal when they negotiate a shared GPU schedule.">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paper.css">
+</head>
+<body class="reader">
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html"><img src="mark.svg" alt="" width="32" height="32">FairGPU</a>
+      <div class="resources"><a href="index.html">Simulation</a><a class="download" href="paper.pdf" download="FairGPU-research.pdf">Download PDF <span aria-hidden="true">↓</span></a></div>
+    </div>
+  </header>
+  <main>
+    <article>
+      <section class="sheet">
+        <div class="folio">FairGPU <span>meditants &nbsp; / &nbsp; HackOrbit</span></div>
+        <h1>Who gets slot 2?</h1>
+        <p class="subtitle">How much do three labs have to reveal to share one GPU?</p>
+        <p class="byline">A study by meditants &nbsp;·&nbsp; HackOrbit, problem&nbsp;5</p>
+        <h2>Abstract</h2>
+        <p>When a lab loses its booking, a scheduler can ask everyone for a list of acceptable hours. We tested a smaller request. Can a lab offer just one way to finish with the hours left? In our six-hour example, four offers and two negative replies were enough to recover the best schedule after a withdrawal. The full lists contained nine offers. Yet for one lab, the shorter exchange revealed just as much about its scheduling rules. Counting messages alone missed that result.</p>
+        <h2>One missing hour changes two bookings</h2>
+        <p>Atlas, Boreal and Cobalt each need two hours to finish a demo. With one useful hour, a lab can still show a partial result. Atlas has already used hour 1 when maintenance takes hour 4 offline. The labs have to make a new plan before hour 2 starts.</p>
+        <figure>
+          <table class="plan">
+            <thead><tr><th>Plan</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+            <tbody>
+              <tr><th>Original</th><td class="atlas">A</td><td class="atlas">A</td><td class="boreal">B</td><td class="boreal">B</td><td class="cobalt">C</td><td class="cobalt">C</td></tr>
+              <tr><th>Outage</th><td class="atlas">A</td><td class="atlas">A</td><td class="boreal">B</td><td class="lost">Off</td><td class="boreal">B</td><td class="cobalt">C</td></tr>
+              <tr><th>Withdrawal</th><td class="atlas">A</td><td class="boreal">B</td><td class="boreal">B</td><td class="lost">Off</td><td class="cobalt">C</td><td class="cobalt">C</td></tr>
+            </tbody>
+          </table>
+          <figcaption>Figure 1. Each column is one hour. A stands for Atlas, B for Boreal and C for Cobalt. Between the last two rows only hours 2 and 5 change hands.</figcaption>
+        </figure>
+        <p>Boreal initially offers to work in hours 3 and 5. Then it discovers that it can’t reload its saved work. With the GPU offline in hour 4, the gap between hours 3 and 5 would force a restart. Boreal now needs 2 and 3 together. Atlas also needs hour 2 to finish. Who should give it up?</p>
+        <p>We chose this small problem because we can check every possible answer. We can also ask a second question that the final calendar can’t answer on its own. What could an observer infer from the offers the labs made along the way?</p>
+        <p class="replicate"><a href="https://sanskar72-ast.github.io/fairgpu/">Try the simulation</a> &nbsp;·&nbsp; <a href="https://github.com/Sanskar72-Ast/fairgpu">View the source and tests</a></p>
+        <div class="pagefoot"><span>FairGPU &nbsp; / &nbsp; The question</span><span>1 / 4</span></div>
+      </section>
+      <section class="sheet" id="method">
+        <div class="folio">FairGPU <span>Method</span></div>
+        <h2>Why two answers of “no” matter</h2>
+        <p>Each lab runs a small program that checks its own rules. Atlas can use hours 1 to 3 and needs consecutive hours. Boreal can use 2 to 5. Cobalt can use 4 to 6 and needs consecutive hours. Only Boreal’s rule about interruptions changes.</p>
+        <p>We compare plans in a fixed order. First count labs with any result, then count full results. If both counts tie, add up past shortfalls for the labs that finish. A shortfall is a previous limited demo. Atlas has one, Boreal two and Cobalt none. Tentative plans do not add to those counts.</p>
+        <h3>Start with the pair that would score highest</h3>
+        <p>Five usable hours can cover all three labs and finish at most two. Atlas and Boreal together would score 3 on history. Boreal and Cobalt would score 2. Atlas and Cobalt would score 1. The scheduler asks for one feasible bundle of hours at a time, starting with the first pair.</p>
+        <figure>
+          <table class="replies">
+            <thead><tr><th>Lab</th><th>Goal</th><th>Hours to consider</th><th>Reply</th></tr></thead>
+            <tbody>
+              <tr><td>Atlas</td><td>Full</td><td>1, 2, 3, 5, 6</td><td>1, 2</td></tr>
+              <tr><td>Boreal</td><td>Full</td><td>3, 5, 6</td><td>No pair</td></tr>
+              <tr><td>Atlas</td><td>Full</td><td>Any other pair</td><td>No pair</td></tr>
+              <tr class="break"><td>Atlas</td><td>Limited</td><td>1, 2, 3, 5, 6</td><td>1</td></tr>
+              <tr><td>Boreal</td><td>Full</td><td>2, 3, 5, 6</td><td>2, 3</td></tr>
+              <tr><td>Cobalt</td><td>Full</td><td>5, 6</td><td>5, 6</td></tr>
+            </tbody>
+          </table>
+          <figcaption>Table 1. The six replies after withdrawal. The dividing line marks a change of target. Final confirmations are separate.</figcaption>
+        </figure>
+        <p>Rejecting the original offer of 3 and 5 only rules out one pair. The second reply rules out every pair left to Boreal if Atlas keeps hour 2. The third rules out another way for Atlas to finish. Together they eliminate the entire first choice without disclosing the failed checkpoint.</p>
+        <h3>When the search can stop</h3>
+        <p>For each outcome, the scheduler removes a proposed bundle from the remaining pool and asks the next lab. A dead end sends it back for an untried alternative. With truthful, complete replies and fixed rules, every better outcome has been exhausted by the time a plan fits. Each lab confirms its own hours. A timeout pauses the run. A withdrawal invalidates the round.</p>
+        <p>In the browser, each agent runs in a separate worker. The scheduler sees offers and replies. The benchmark separately reads all the synthetic rules to check the outcome. Anyone with the source can inspect those rules.</p>
+        <div class="pagefoot"><span>FairGPU &nbsp; / &nbsp; Search and confirmation</span><span>2 / 4</span></div>
+      </section>
+      <section class="sheet" id="results-study">
+        <div class="folio">FairGPU <span>Results</span></div>
+        <h2>What changes when we vary the history?</h2>
+        <p>We held the deadlines and outage fixed and assigned each lab a past shortfall count from 0 to 3. That gives 64 histories. For each one we ran the scheduler twice, once with Boreal able to pause and once without. We checked every result against a planner that sees all the rules.</p>
+        <p>There are four open hours after the outage. Each can go to one of three labs or stay idle. The planner therefore checks 4⁴ = 256 calendars per case. Negotiation matched the best score in all 128 cases. Multiple calendars can share a score.</p>
+        <figure>
+          <div class="counts">
+            <div><span>After outage</span><div class="stack"><b class="atlas">30</b><b class="boreal">20</b><b class="cobalt">14</b></div></div>
+            <div><span>After withdrawal</span><div class="stack"><b class="boreal">40</b><b class="cobalt">24</b></div></div>
+          </div>
+          <div class="key"><span class="atlas">Atlas + Boreal</span><span class="boreal">Atlas + Cobalt</span><span class="cobalt">Boreal + Cobalt</span></div>
+          <figcaption>Figure 2. Full-run pairs selected across 64 histories per row. The count for Atlas and Boreal drops from 30 to zero once both need hour 2.</figcaption>
+        </figure>
+        <h3>A tie-break hidden in the order of search</h3>
+        <p>After withdrawal, Atlas wins hour 2 in 40 histories and Boreal wins it in 24. The imbalance is easy to miss if we only check the final score. Each has the stronger claim in 24 cases. The remaining 16 are exact ties. Our fixed enumeration checks Atlas first and awards it every tie.</p>
+        <p>That choice makes a run repeatable. In a lab that schedules every week, it could repeatedly disadvantage the same group. Rotating the order on exact ties is worth testing. We left the order fixed here so the effect is visible.</p>
+        <h3>How often did the scheduler need another try?</h3>
+        <p>Before withdrawal, all 64 histories took three replies each. Afterward, 34 still took three replies and 30 took six. Those 30 histories first tried the newly impossible pair. The average rose from 3 to 4.41 replies, excluding confirmations.</p>
+        <p>We separately generated 200 cases with a fixed random seed of 2027. Each future hour had a 28% chance of going offline and a 65% chance of being eligible for each lab. We drew each lab’s interruption rule with equal probability and its history uniformly from 0 to 3. Atlas kept hour 1. The Python model matched exhaustive scores in all 200. These small cases test correctness. Search can still grow exponentially as labs and hours are added.</p>
+        <div class="pagefoot"><span>FairGPU &nbsp; / &nbsp; Results</span><span>3 / 4</span></div>
+      </section>
+      <section class="sheet" id="disclosure">
+        <div class="folio">FairGPU <span>Discussion</span></div>
+        <h2>How much did the scheduler learn?</h2>
+        <p>With the original history, the labs returned three of eleven useful offers after the outage. After withdrawal, they returned four of nine, plus two negative replies. To see what the replies gave away, we tried to reconstruct each lab’s scheduling rules.</p>
+        <p>Each of the four open hours could be eligible or ineligible. Combining those 16 possibilities with two rules about consecutive hours gives 32 candidate descriptions per lab. We kept hour 1 fixed and counted how many descriptions reproduced each lab’s exact replies, in the same order. We repeated the count using each lab’s entire list of useful offers.</p>
+        <figure>
+          <table>
+            <thead><tr><th>Lab</th><th>On demand</th><th>All offers</th></tr></thead>
+            <tbody>
+              <tr><td class="atlas"><span class="labname">Atlas</span></td><td>7</td><td>7</td></tr>
+              <tr><td class="boreal"><span class="labname">Boreal</span></td><td>4</td><td>1</td></tr>
+              <tr><td class="cobalt"><span class="labname">Cobalt</span></td><td>8</td><td>2</td></tr>
+            </tbody>
+          </table>
+          <figcaption>Table 2. Rules still consistent with the replies after withdrawal, out of 32. Larger numbers leave the observer less certain.</figcaption>
+        </figure>
+        <p>Atlas’s second answer ruled out every alternative full run. That left precisely the same seven possibilities as its complete list. For Boreal and Cobalt, asking on demand preserved more uncertainty. These counts ignore earlier rounds, timing and outside knowledge. They measure one observer’s uncertainty in a simulation, with no formal privacy guarantee.</p>
+        <h3>Where the design came from</h3>
+        <p>We borrowed the separation of local decisions and central allocation from Themis [1], bundle offers from Song et al. [2], and the idea of remembering past burdens from Singh and Weiskircher [3]. Chapman et al. [4] informed how we reconsider future bookings. Bianchi et al. [5] motivated keeping persuasive language out of the score. Our agents use deterministic rules. We did not test language models.</p>
+        <h3>References and replication</h3>
+        <ol class="refs">
+          <li>Mahajan et al. (2020). <a href="https://www.usenix.org/conference/nsdi20/presentation/mahajan">Themis: Fair and Efficient GPU Cluster Scheduling.</a> NSDI, fig. 6.</li>
+          <li>Song et al. (2016). <a href="https://personal.ntu.edu.sg/zhangj/paper/aamas16-song.pdf">Decentralized Multi-Project Scheduling via Multi-Unit Combinatorial Auction.</a> AAMAS, algorithm 1.</li>
+          <li>Singh &amp; Weiskircher (2011). <a href="https://doi.org/10.3233/WIA-2011-0208">A multi-agent system for decentralised fractional shared resource constraint scheduling.</a> Web Intelligence and Agent Systems 9, 99-108.</li>
+          <li>Chapman et al. (2010). <a href="https://doi.org/10.1093/comjnl/bxq023">Decentralized Dynamic Task Allocation Using Overlapping Potential Games.</a> The Computer Journal 53, 1462-1477.</li>
+          <li>Bianchi et al. (2024). <a href="https://arxiv.org/abs/2402.05863v1">How Well Can LLMs Negotiate? NegotiationArena Platform and Analysis.</a> Fig. 7.</li>
+        </ol>
+        <p class="replicate">Run <a href="https://github.com/Sanskar72-Ast/fairgpu/tree/main/reference">history_sweep.py, check.py and disclosure.py</a> with Python 3.10 or later to reproduce the results.</p>
+        <div class="pagefoot"><span>FairGPU &nbsp; / &nbsp; Discussion and sources</span><span>4 / 4</span></div>
+      </section>
+    </article>
+    <footer><a href="index.html#withdrawal">Try the disputed slot →</a><a href="paper.pdf">Open PDF</a></footer>
+  </main>
+</body>
+</html>

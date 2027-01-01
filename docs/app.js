@@ -34,20 +34,21 @@ function renderPlan(snapshot, plan, previous) {
   const { slots, targets, trace, score: [covered, full, total] } = plan
   const limited = targets.indexOf(1)
   const split = slots[1].length === 2 && slots[1][1] - slots[1][0] > 1
-  const captions = ['Six hours, three full runs', 'Maintenance costs one hour', 'Boreal withdraws its offer']
+  const captions = ['Six hours, three full runs', 'Slot 4 is down for maintenance', 'Boreal needs two hours in a row']
   const status = [
-    'Atlas has used slot 1. The other five slots can still move.',
+    'Atlas has already used slot 1. The other five hours can still move.',
     split ? 'Boreal agrees to pause after slot 3 and finish in slot 5.' : 'Slot 4 is unavailable. The labs have four hours left to share.',
-    'Slots 3 and 5 no longer work together for a full Boreal run.'
+    'A break between slots 3 and 5 would force Boreal to start over.'
   ]
   get('caption').textContent = captions[stage]
   get('status').textContent = status[stage]
-  get('next').innerHTML = ['Take slot 4 offline', 'Withdraw Boreal’s offer', 'Replay from start'][stage] + '<span aria-hidden="true">→</span>'
+  get('next').innerHTML = ['Take slot 4 offline', split ? 'Withdraw Boreal’s offer' : 'Require consecutive hours', 'Replay from start'][stage] + '<span aria-hidden="true">→</span>'
   get('slots').innerHTML = [1, 2, 3, 4, 5, 6].map(hour => {
     const owner = slots.findIndex(s => s.includes(hour))
     const name = names[owner] ?? 'Offline'
-    const changed = previous && owner >= 0 && !previous.slots[owner].includes(hour)
-    const tag = hour === 1 ? '<em>Used</em>' : changed ? '<em>New</em>' : ''
+    const prior = previous?.slots.findIndex(s => s.includes(hour)) ?? -1
+    const changed = owner >= 0 && prior >= 0 && prior !== owner
+    const tag = hour === 1 ? '<em>Used</em>' : changed ? `<em>Was ${names[prior]}</em>` : ''
     return `<div class="slot ${name.toLowerCase()}"><small>0${hour}${tag}</small><strong>${name}</strong></div>`
   }).join('')
   get('metrics').innerHTML = `<span><strong>${covered}/3</strong> covered</span><span><strong>${full}</strong> full runs</span><span><strong>${total}</strong> history score</span><span>All confirmed</span>`
@@ -55,22 +56,32 @@ function renderPlan(snapshot, plan, previous) {
     row([labName(i), history[i], slots[i].join(', '), levels[targets[i]]])))
   let explanation
   if (!stage) {
-    explanation = ['Each lab has two back-to-back hours. All three can finish, so no one needs to give up a slot.',
-      'Take slot 4 offline to see which lab settles for a limited demo. The scheduler will try to keep all three in the running.']
+    explanation = ['Two hours give each lab a full demo. One hour is enough to show a smaller result. Right now, all three labs can finish.',
+      'Take slot 4 offline. Can Boreal still finish if it has to pause for an hour?']
   } else {
     const winners = names.filter((_, i) => targets[i] === 2).join(' and ')
     const candidates = stage === 2 ? [0, 1] : [0, 1, 2]
     const tied = candidates.filter(i => history[i] === history[limited]).length > 1
-    const first = stage === 2 ? 'Atlas and Boreal both need slot 2 to finish. Only one can take it. Cobalt can still finish in slots 5 and 6.' :
-      'Five hours can cover all three labs, but only two can finish. The tie goes to the pair with more past shortfalls.'
-    const second = tied ? `${winners} tie another pair at ${total}. The search keeps the first feasible pair in lab order. ${names[limited]} gets one hour.` :
-      `${winners} have the highest combined history among feasible pairs (${history.filter((_, i) => i !== limited).join(' + ')} = ${total}). ${names[limited]} gets a limited result.`
+    const first = stage === 2 ? 'Atlas needs slot 2 to finish the run it started in slot 1. Boreal needs slots 2 and 3. Either way, Cobalt can finish in 5 and 6.' :
+      'Five hours can give everyone a demo, but only two labs can finish. Any pair could do it, so past shortfalls decide who gets both hours.'
+    const winner = limited === 0 ? 1 : 0
+    const past = i => history[i] === 1 ? 'one past shortfall' : history[i] + ' past shortfalls'
+    let second
+    if (tied) {
+      second = `More than one pair scores ${total}. The scheduler checks Atlas, Boreal, then Cobalt and keeps the first pair that fits. ${winners} finish.`
+    } else if (stage === 2) {
+      second = `${names[winner]} gets slot 2 with ${past(winner)}, compared with ${history[limited]} for ${names[limited]}. ${names[limited]} still has one hour for a smaller demo.`
+    } else {
+      second = `${winners} have ${total} past shortfalls between them, the most of any pair. ${names[limited]} gets one hour this time.`
+    }
     explanation = [first, second]
   }
   get('reason').innerHTML = explanation.map(s => `<p>${s}</p>`).join('')
-  const positives = trace.filter(t => t.hours !== null).length
-  get('summary').textContent = `${positives} offers, ${trace.length - positives} exhaustive replies. The three final confirmations are separate.`
-  get('trace').innerHTML = table(['Lab', 'Target', 'Hours available to this lab', 'Reply'], trace.map(({ i, targets, query, hours }, j) => {
+  const backtracks = trace.some(t => t.hours === null)
+  get('summary').textContent = backtracks
+    ? `Boreal can’t finish without slot 2. Atlas can’t offer another pair either. The scheduler tries again with a one-hour demo for ${names[limited]}.`
+    : 'The first three offers fit together. The scheduler started with the best possible score, so it can stop here.'
+  get('trace').innerHTML = table(['Lab', 'Goal', 'Slots offered', 'Lab’s reply'], trace.map(({ i, targets, query, hours }, j) => {
     const skipped = query.tried.length ? `<span class="note">Skip ${query.tried.map(s => '[' + s.join(', ') + ']').join(' ')}</span>` : ''
     const divider = j && trace[j - 1].targets.join() !== targets.join() ? 'separator ' : ''
     return row([labName(i), levels[query.target], query.pool.join(', ') + skipped, hours === null ? 'No options left' : hours.join(', ') || 'No slots'], divider + (hours === null ? 'reject' : ''))
@@ -83,7 +94,7 @@ function renderBenchmark(snapshot, plan, rules) {
   const check = same ? 'Same score as exhaustive search' : 'Scores differ'
   const ranking = alternatives.map(({ full, prior }) => row([names.filter((_, i) => full[i]).join(' + '), prior]))
   get('oracle').innerHTML = `<p class="${same ? 'ok' : ''}">${check}</p>
-    <p>The evaluator checked ${count.toLocaleString('en-US')} calendars, including idle hours. The best cover ${best[0]} labs and give ${best[1]} full runs. History breaks any remaining tie.</p>
+    <p>The evaluator checked ${count.toLocaleString('en-US')} calendars, including idle hours. The best plans give ${best[0]} labs a result and ${best[1]} a full run. The history score adds up the past shortfalls of the labs that finish.</p>
     ${table(['Labs with full results', 'History score'], ranking)}
     <div class="note">Both scores use the same order: coverage, full runs, history. Negotiated (${plan.score.join(', ')}). Exhaustive (${best.join(', ')}).</div>`
   const facts = disclosure(snapshot, rules, plan.trace)
@@ -92,12 +103,12 @@ function renderBenchmark(snapshot, plan, rules) {
   const refusals = plan.trace.length - offered
   get('privacy').innerHTML = `<p>The scheduler received <strong>${offered} of ${allCount} useful offers</strong> and ${refusals} negative replies. How many of ${facts[0].total} possible scheduling rules still fit each lab’s answers?</p>
     ${table(['Lab', 'On demand', 'All offers'], facts.map((f, i) => row([labName(i), f.selective, f.complete])))}
-    <div class="note">More possibilities mean more uncertainty. This test varies eligible hours and adjacency for this round alone. Even a negative reply can reveal a constraint.</div>`
+    <div class="note">Each possibility combines a set of usable hours with a rule about needing consecutive hours. A higher count leaves more room for doubt. <a href="paper.html#disclosure">How we counted</a></div>`
 }
 
 async function run(nextStage, history = historyCounts) {
   const current = ++epoch
-  const previous = nextStage === stage + 1 && history.join() === historyCounts.join() ? committed : null
+  const previous = nextStage === stage + 1 || (stage === nextStage && history.join() !== historyCounts.join()) ? committed : null
   workers.forEach(w => w.close())
   workers = []
   committed = null
@@ -169,4 +180,5 @@ get('edit').onsubmit = event => {
 get('rules').onclick = () => get('about').showModal()
 all('[data-close]').forEach(btn => btn.onclick = () => btn.closest('dialog').close())
 showView('schedule')
-run(0)
+run(location.hash === '#withdrawal' ? 2 : 0)
+if (location.hash === '#explanation') get('about').showModal()

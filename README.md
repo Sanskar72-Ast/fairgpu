@@ -1,12 +1,16 @@
 # FairGPU
 
-[Try the simulation](https://sanskar72-ast.github.io/fairgpu/) · [Watch the 73-second demo](https://sanskar72-ast.github.io/fairgpu/demo.html)
+[Try the simulation](https://sanskar72-ast.github.io/fairgpu/) · [Watch the demo](https://sanskar72-ast.github.io/fairgpu/demo.html) · [Read the paper](https://sanskar72-ast.github.io/fairgpu/paper.html) · [Download the PDF](https://sanskar72-ast.github.io/fairgpu/paper.pdf)
 
 A scheduling experiment by meditants for HackOrbit, problem 5.
 
 Three labs booked the same GPU for two hours each. An hour into the day, the lab cancels slot 4. Boreal can still finish by splitting its job across slots 3 and 5. Then its checkpoint fails.
 
 Now both Boreal and Atlas need slot 2. Who gives it up?
+
+Atlas does. Either choice lets two labs finish, and everyone still gets a demo. Boreal has had to settle for a smaller result twice before. Atlas has only had to do that once. That single difference decides who gets the hour.
+
+The harder question is how much Boreal needs to tell the scheduler. Its agent can rule out every pair left after Atlas takes slot 2 without saying what went wrong. Even that short answer gives something away. [The paper](docs/paper.pdf) measures how much an observer could work out from those replies.
 
 ## Try it
 
@@ -51,9 +55,12 @@ The browser tests use Node’s built-in test runner. The independent Python mode
 node --test tests/scheduler.test.cjs
 python3 -B reference/check.py
 python3 -B reference/disclosure.py
+python3 -B reference/history_sweep.py
 ```
 
 The JavaScript tests cover 64 histories at each of the three stages, invalid replies and stale commitments. The Python check compares 200 seeded variations of availability, adjacency and history with exhaustive search.
+
+The history sweep shows why score alone can miss a bias. After Boreal’s withdrawal, Atlas wins 40 of 64 histories. Boreal wins 24. Each has the stronger claim 24 times, but the fixed search order awards all 16 ties to Atlas. You can reproduce a tie by setting their histories equal in the app.
 
 ## Reading
 
